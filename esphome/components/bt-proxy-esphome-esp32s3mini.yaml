@@ -63,11 +63,12 @@ esphome:
 
 # Board
 esp32:
-  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  #board: lolin_s3_mini  
+  board: lolin_s3_mini
+  # board: esp32-s3-devkitc-1
   framework:
-    type: arduino
-    #type: esp-idf
-  flash_size: 16MB  
+    type: esp-idf
 
 # Enable 8 MB psRAM 
 psram:

@@ -1,1 +1,210 @@
 
+
+
+
+# http://www.vanderaa-ict.com/
+# https://github.com/Benvdaa/vanderaa-projecten/Esphome - BlueTooth Proxy
+#
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3.0 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <http://www.gnu.org/licenses/gpl-3.0.txt>.
+#
+
+# Hardware:
+# Wemos Lolin ESP32-S3 mini
+# Espressif ESP32-S3 240 MHz 2 Cores
+# SRam: 512 KB, PS Ram: 2 MB, Flash: 4 MB 
+# TX: IO43, RX: IO44, SCL: IO36 , SDA: IO35
+# RGB WS2812B: IO47
+
+# RGB Colors:
+ # - White:  hex xFFFFFF   | R 100%, G 100%, B 100%  | G 255, R 255, B 255 
+ # - Blue:   hex x3200FF   | R 20% , G 0%  , B 100%  | R 50, G 0, B 250
+ # - Red :   hex xFFFFFF   | R 100%, G 0%  , B 20%   | R 250, G 0, B 50
+ # - Yelow:  hex xFFFFFF   | R 100%, G 100%, B 0%    | R 250, G 250, B 0
+ # - Orange: hex xFFFFFF   | R 100%, G 48% , B 0%    | R 255 , G 115 , B 0
+ # - Green:  hex xFFFFFF   | R 0%  , G 100%, B 20%   | R 0, G 250, B 50
+
+ substitutions:
+  time_timezone: "Europe/Amsterdam"
+  # vdate: "v 0.0.4 2026-04-22"
+  project_version: "0.0.1" # From 22-04-2026 new version
+  date: "02-12-2026"
+  device_description: "${friendly_name} gemaakt door van der Aa versie: ${project_version} - date ${date}."
+
+  name: s3m-bt-proxy
+  friendly_name: S3m BT-Proxy
+
+  vdate: "0.0.1 2026-12-02"
+  # version: "0.0.0"
+  #   device_description: "C3 Environment sensors gemaakt door vanderaa-ict.com versie ${vdate}."  
+  #sysboard: esp32-s3-devkitc-1
+   
+
+
+esphome:
+  name: ${name} 
+  friendly_name: ${friendly_name} 
+  name_add_mac_suffix: false
+  
+  comment: ${device_description}
+  project: 
+    name: "van der Aa.BlueTooth Proxy Project"
+    version: ${project_version} 
+
+# Board
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+    #type: esp-idf
+  flash_size: 16MB  
+
+# Enable 8 MB psRAM 
+psram:
+  mode: octal
+  speed: 80MHz  
+  
+# Enable logging
+logger:
+  #level: DEBUG
+
+# Enable Home Assistant API
+api:
+  id: ha_api
+  encryption:   # Uses key set by Home Assistant
+
+
+# Enable OTA
+ota:
+  platform: esphome  
+
+# Enable Wifi
+wifi:
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    #ssid: "Solis-Esphome-Esp32C3"
+    password: "12345678"    
+
+captive_portal:
+
+# Sets up the improv via serial client for Wi-Fi provisioning
+# Provisioning via USB/serial
+improv_serial:
+
+# Provisioning via Bluetooth LE
+improv_ble:
+# esp32_improv:
+  authorizer: none
+  
+# ⬇ Enable Web Server component ⬇ # 
+web_server:
+  port: 80
+  version: 3    
+
+http_request:
+  verify_ssl: false
+
+# ⬇ Enable Time component ⬇ #
+time:
+  - platform: homeassistant
+    id: time_homeassistant  
+    timezone: "${time_timezone}"  
+
+#------------------------#  I2C Bus  #------------------------#
+#i2c:
+#  sda: GPIO09
+#  scl: GPIO10
+#  id: i2c_bus_a
+#  # scan: false
+#  frequency: 400khz
+#  
+#------------------------#  I2C Bus  #------------------------# 
+
+# ⬇ Enable Ble teacker  #--------------------- ⬇ #
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 1100ms
+    window: 1100ms
+    active: true
+
+# ⬇ Enable BT Proxy  #--------------------- ⬇ #
+bluetooth_proxy:
+  active: true
+
+
+
+
+# ⬇ Enable SPI RGB Led  #--------------------- ⬇ #
+light:
+  - platform: esp32_rmt_led_strip
+    channel_colors: GRB       # <--- Vervangt rgb_order (voorkomt waarschuwingen in de toekomst)
+    ## rgb_order: GRB
+    pin: GPIO7
+    num_leds: 1
+    #rmt_channel: 0
+    chipset: ws2812
+    name: "Status LED"
+    id: "activity_led"
+    default_transition_length: 0.1s 
+    restore_mode: ALWAYS_OFF
+    flash_transition_length: 100ms
+    entity_category: config
+    disabled_by_default: true # intentionally disabled, remove if you know what you are doing
+    
+  
+# ⬇ Button Configuration  ⬇ #
+button:
+  - platform: factory_reset
+    name: Restart with factory default settings
+    id: reset_all
+  - platform: restart
+    name: Reboot device
+
+# ⬇ Sensor Configuration  ⬇ #
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    icon: mdi:wifi
+ # ⬇ Uptime informatie sensor ⬇ #
+  - platform: uptime
+    type: seconds         
+    name: Uptime Sensor 
+    
+
+# ⬇ Text Sensor Configuration  ⬇ #
+text_sensor:
+  # ⬇ Wifi informatie sensor ⬇ #
+  - platform: wifi_info
+    
+    ip_address: 
+      name: Wifi IP-adres
+      icon: mdi:ip-network
+    mac_address:
+      name: Wifi Mac-adres  # 
+      icon: mdi:folder-key-network-outline
+   # dns_address:
+   #  name: Wifi DNS Address
+   #  icon: mdi:ip-network
+    ssid:
+      name: Wifi Ssid  # 
+      icon: mdi:folder-key-network-outline
+    bssid:
+      name: Wifi Ssid Mac  # 
+      icon: mdi:folder-key-network-outline
+
+  
+  # ⬇ ESPHome Version information sensor ⬇ #
+  - platform: version
+    name: "ESPHome Version"     
+    hide_timestamp: true 
+        

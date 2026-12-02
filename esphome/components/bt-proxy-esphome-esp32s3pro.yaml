@@ -129,6 +129,20 @@ time:
 #  
 #------------------------#  I2C Bus  #------------------------# 
 
+# ⬇ Enable Ble teacker  #--------------------- ⬇ #
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 1100ms
+    window: 1100ms
+    active: true
+
+# ⬇ Enable BT Proxy  #--------------------- ⬇ #
+bluetooth_proxy:
+  active: true
+
+
+
+
 # ⬇ Enable SPI RGB Led  #--------------------- ⬇ #
 light:
   - platform: esp32_rmt_led_strip

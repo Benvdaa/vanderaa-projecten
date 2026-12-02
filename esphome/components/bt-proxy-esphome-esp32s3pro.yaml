@@ -118,6 +118,7 @@ http_request:
 time:
   - platform: homeassistant
     id: time_homeassistant  
+    timezone: "${time_timezone}"  
 
 #------------------------#  I2C Bus  #------------------------#
 #i2c:

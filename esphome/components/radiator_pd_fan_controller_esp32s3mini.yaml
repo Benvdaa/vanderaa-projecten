@@ -1,1 +1,400 @@
 
+
+substitutions:
+  time_timezone: "Europe/Amsterdam"
+  device_description: ${project_name} made by vanderAa version ${project_version} - date ${date}.
+  project_version: "2026.2.6" # From 06-02-2026 new version
+  project_name: "S3mini Radiator PD Fan Controller"
+  date: "24-02-2026"
+  name: radiator_fan_controller
+  friendly_name: Radiator Fan Controller
+
+  
+# date 2026-02-06
+# Modified Ntc1 temp triggers 2 switch PD voltage between 5 and 9 volt.
+# modified Virtual Fan => Radiator Fans.
+
+# date 2026-02-24
+# modified Tempsensors : device_class: "temperature"
+
+# Used Materials
+# - 2x 8cm 12V 1,05W sunon fans with magnets.
+# - 1x  NTC on NTC1 connected to top of radiator.
+# - 1x 50W PD Usb-c powersupply
+# - 1x Fan PD Controller S3mini Adafruit Esp32 S3mini no_psram
+# - 1x Fan connector board.
+# - 1x Groove 4p cabels
+
+
+
+
+esphome:
+  friendly_name: ${friendly_name}
+  name: ${name}
+  name_add_mac_suffix: False
+  comment: '${device_description}'
+  project:
+    name: "van der Aa.${project_name}"
+    version: "${project_version}"
+
+  on_boot:
+    priority: 600
+    then:
+      - output.turn_on: pd_cfg1
+
+esp32:
+  board: adafruit_feather_esp32s3_nopsram
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+
+# Enable Home Assistant API
+api:
+  id: ha_api
+  encryption:
+
+# Enable OTA
+ota:
+  - platform: esphome  
+    id: esphome_ota
+
+# Enable Wifi
+wifi:
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    
+#  Captive portal
+captive_portal:
+
+
+    
+# Web Server configuration entry
+web_server:
+  port: 80
+  version: 3
+ # local: true
+
+http_request:
+  verify_ssl: false    
+
+
+
+globals:
+  - id: V_to_temp
+    type: std::function<float(float)>
+    restore_value: no
+    initial_value: |-
+      [](float x) -> float {
+        float NTC_VREF = 3.1;
+        float NTC_R1 = 10000.0;
+        float NTC_BETA = 3950.0;
+        float V = x;
+        float resistance = (3.3 * NTC_R1 / V) - NTC_R1;
+        float ntc_temp = 1 / ((log(resistance / 10000.0) / NTC_BETA) + (1.0 / (25 + 273.15))) - 273.15;
+        return ntc_temp;
+      }
+
+select:
+  - platform: template
+    name: "Modus"
+    id: pd_voltage
+    optimistic: true
+    options:
+    - "Off"
+    - "5V"
+    - "9V"
+    - "12V"
+    #- "15V"
+    #- "20V"
+    initial_option: "Off"
+    on_value:
+      then:
+      - logger.log:
+          format: "Voltage set: %s (index %d)"
+          args: ["x.c_str()", "i"]
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 0);
+          then:
+          - logger.log: "Off"
+          - output.turn_off: fan_ctrl
+          - lambda: |-
+              auto call = id(vfan_1).turn_off();
+              call.perform();   
+
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 1);
+          then:
+          - logger.log: "5V"
+          - output.turn_on: fan_ctrl
+          - output.turn_on: pd_cfg1
+          - output.turn_off: pd_cfg2
+          - output.turn_off: pd_cfg3
+          - lambda: |-
+              int speed_level = 1;
+              auto call = id(vfan_1).turn_on();
+              
+              call.set_speed(speed_level);
+              call.perform();   
+
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 2);
+          then:
+          - logger.log: "9V"
+          - output.turn_on: fan_ctrl
+          - output.turn_off: pd_cfg1
+          - output.turn_off: pd_cfg2
+          - output.turn_off: pd_cfg3
+          - lambda: |-
+              int speed_level = 2;
+              auto call = id(vfan_1).turn_on();
+              call.set_speed(speed_level);
+              call.perform();          
+           
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 3);
+          then:
+          - logger.log: "12V"
+          - output.turn_on: fan_ctrl
+          - output.turn_off: pd_cfg1
+          - output.turn_off: pd_cfg2
+          - output.turn_on: pd_cfg3
+          - lambda: |-
+              int speed_level = 3;
+              auto call = id(vfan_1).turn_on();
+              call.set_speed(speed_level);
+              call.perform();          
+
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 4);
+          then:
+          - logger.log: "15V"
+          - output.turn_on: fan_ctrl
+          - output.turn_off: pd_cfg1
+          - output.turn_on: pd_cfg2
+          - output.turn_on: pd_cfg3
+      
+      - if:
+          condition:
+            lambda: |-
+              return (id(pd_voltage).active_index() == 5);
+          then:
+          - logger.log: "20V"
+          - output.turn_on: fan_ctrl
+          - output.turn_off: pd_cfg1
+          - output.turn_on: pd_cfg2
+          - output.turn_off: pd_cfg3
+
+
+output:
+  - platform: gpio
+    pin: GPIO42
+    id: pd_cfg1
+  - platform: gpio
+    pin: GPIO41
+    id: pd_cfg2
+  - platform: gpio
+    pin: GPIO40
+    id: pd_cfg3
+  - platform: gpio
+    pin: GPIO38
+    id: fan_ctrl
+
+status_led:
+  pin: GPIO1
+
+i2c:
+  - id: bus_a
+    sda: GPIO9
+    scl: GPIO10
+  - id: bus_b
+    sda: GPIO18
+    scl: GPIO21
+
+
+sensor:
+  - platform: adc
+    id: internal_NTC_ADC
+    pin: GPIO6
+    name: "Internal temperature"
+    unit_of_measurement: "°C"
+    device_class: "temperature"
+    icon: mdi:thermometer
+    update_interval: never
+    attenuation: 12dB
+    filters:
+      - lambda: |-
+          return id(V_to_temp)(x);
+  - platform: adc
+    id: NTC1_ADC
+    pin: GPIO4
+    name: "NTC1 temperature"
+    unit_of_measurement: "°C"
+    device_class: "temperature"
+    icon: mdi:thermometer
+    update_interval: never
+    attenuation: 12dB
+    filters:
+      - lambda: |-
+          return id(V_to_temp)(x);
+    on_value_range:
+      - below: 24.0
+        then: 
+        - lambda: |-
+              auto call = id(vfan_1).turn_off();
+              call.perform();   
+      - above: 24.5
+        below: 45.0        
+        then: 
+        - lambda: |-
+              int speed_level = 1;
+              auto call = id(vfan_1).turn_on();
+              call.set_speed(speed_level);
+              call.perform();  
+      - above: 45.0
+        below: 54.0        
+        then: 
+        - lambda: |-
+              int speed_level = 2;
+              auto call = id(vfan_1).turn_on();
+              call.set_speed(speed_level);
+              call.perform();  
+      - above: 55.0        
+        then: 
+        - lambda: |-
+              int speed_level = 3;
+              auto call = id(vfan_1).turn_on();
+              call.set_speed(speed_level);
+              call.perform();  
+
+  - platform: adc
+    id: NTC2_ADC
+    pin: GPIO5
+    name: "NTC2 temperature"
+    unit_of_measurement: "°C"
+    device_class: "temperature"
+    icon: mdi:thermometer
+    update_interval: never
+    attenuation: 12dB
+    filters:
+      - lambda: |-
+          return id(V_to_temp)(x);
+
+  - platform: adc
+    id: V_USB
+    pin: GPIO2
+    name: "USB Voltage"
+    unit_of_measurement: "V"
+    icon: mdi:current-dc
+    update_interval: 2s
+    attenuation: 12dB
+    filters:
+      - lambda: |-
+          return x*11;
+
+
+
+switch:
+  - platform: gpio
+    pin: GPIO13
+    id: ntc0_vcc
+  - platform: gpio
+    pin: GPIO47
+    id: ntc1_vcc
+  - platform: gpio
+    pin: GPIO33
+    id: ntc2_vcc
+
+interval:
+  - interval: 2s
+    then:
+      - switch.turn_on: ntc0_vcc
+      - switch.turn_on: ntc1_vcc
+      - switch.turn_on: ntc2_vcc
+      - delay: 10ms
+      - component.update: internal_NTC_ADC
+      - component.update: NTC1_ADC
+      - component.update: NTC2_ADC
+      - switch.turn_off: ntc0_vcc
+      - switch.turn_off: ntc1_vcc
+      - switch.turn_off: ntc2_vcc 
+              
+
+# ⬇ Text informatie sensoren voor in ha ⬇ #
+text_sensor:
+
+  - platform: wifi_info
+    
+    ip_address: 
+      name: WLan IP-adres
+      icon: mdi:ip-network
+    mac_address:
+      name: WLan Mac-adres  # 
+      icon: mdi:folder-key-network-outline
+    dns_address:
+      name: DNS Address
+      icon: mdi:ip-network
+
+  - platform: version
+    name: "ESPHome Version"     
+    hide_timestamp: true 
+
+
+# Fan configuration entry
+fan:
+  - platform: template
+    name: "Radiator Fans"
+    id: "vfan_1"
+    speed_count: 3
+
+    # ...
+    on_turn_on:
+    - logger.log: "Fan Turned On!"
+    - select.set:
+        id: pd_voltage
+        option: !lambda |-
+          if ( id(vfan_1).speed  == 1) return "5V";
+          if ( id(vfan_1).speed == 2) return "9V";
+          if ( id(vfan_1).speed == 3) return "12V";
+          return "Off";   
+    on_turn_off:
+    - logger.log: "Fan Turned Off!"
+    - select.set:
+        id: pd_voltage
+        option: !lambda |-
+          return "Off";  
+    on_speed_set:
+    - logger.log:
+        format: "Fan Speed was changed to %d!"
+        args: [ x ]
+
+    - select.set:
+        id: pd_voltage
+        option: !lambda |-
+          if (x == 1) return "5V";
+          if (x == 2) return "9V";
+          if (x == 3) return "12V";
+          return "Off";  
+    - if:
+        condition:
+          lambda: |-
+            return (x == 0);
+        then:
+        - fan.turn_off:
+            id: vfan_1
+        
+
+
+# En

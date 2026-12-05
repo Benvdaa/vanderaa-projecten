@@ -29,3 +29,20 @@ esphome:
 esp32:
   board: adafruit_feather_esp32s3_nopsram
 
+
+# ⬇ dashboard import ⬇ #
+
+dashboard_import:
+  package_import_url: github://Benvdaa/vanderaa-projecten/esphome/radiator_pd_fan_controller_s3mini.yaml@main
+  import_full_config: true
+
+# ⬇ packages ⬇ #
+packages:
+  remote_package:
+    url: https://github.com/Benvdaa/vanderaa-projecten/
+    ref: main
+    files:
+      - esphome/components/radiator_pd_fan_controller_esp32s3mini.yaml
+      #- esphome/components/solis-modbus-inv-copy.yaml
+      
+    refresh: 0d  

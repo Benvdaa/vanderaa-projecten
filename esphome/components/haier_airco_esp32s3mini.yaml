@@ -136,15 +136,15 @@ psram:
 #  tolerance: 55%
 
 # Bluetooth tracker
-#esp32_ble_tracker:
-#  scan_parameters:
-#    interval: 1100ms
-#    window: 1100ms
-#    active: true
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 1100ms
+    window: 1100ms
+    active: true
 
 # Bluetooth Proxy
-#bluetooth_proxy:
-#  active: true
+bluetooth_proxy:
+  active: true
 
 # status led
 light:

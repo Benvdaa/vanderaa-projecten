@@ -1,1 +1,31 @@
 
+
+# Delen en bewerken mag maar laat deze eerste regels staan.
+# Bron : https://www.vanderaa-ict.com
+# Bron File : https://github.com/Benvdaa/vanderaa-projecten/tree/main/esphome
+# © vanderaa-ict.com
+
+
+# ⬇ Substitutions ⬇ #
+substitutions:
+  time_timezone: "Europe/Amsterdam"
+  device_description: ${project_name} made by vanderAa version ${project_version} - date ${date}.
+  project_version: "2026.2.6" # From 06-02-2026 new version
+  project_name: "S3mini Radiator PD Fan Controller"
+  date: "24-02-2026"
+  
+# ⬇ Esphome ⬇ #
+esphome:  
+  name: ${name}
+  name_add_mac_suffix: true
+  comment: '${device_description}'
+
+  project:
+    name: "van der Aa.S3mini Radiator PD Fan Controller Project"
+    version: "${project_version}"
+  min_version: 2025.10.0
+
+# ⬇ ESP32 S3 board⬇ #
+esp32:
+  board: adafruit_feather_esp32s3_nopsram
+

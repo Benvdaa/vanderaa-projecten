@@ -44,7 +44,7 @@ substitutions:
   projectversion: "0.1.0"
   projectname: "Haier AC S3mini"
   device_description: "Haier AC S3mini gemaakt door vanderaa-ict.com versie ${vdate}."  
-
+  temp_offset: -2.5
   
 
 esphome:

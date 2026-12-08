@@ -37,14 +37,14 @@
  substitutions:
   time_timezone: "Europe/Amsterdam"
   # vdate: "v 0.0.4 2026-04-22"
-  project_version: "0.0.1" # From 22-04-2026 new version
-  date: "26-11-2026"
+  project_version: "0.0.2" # From 22-04-2026 new version
+  date: "08-12-2026"
   device_description: "${friendly_name} gemaakt door van der Aa versie: ${project_version} - date ${date}."
 
   name: s3-bt-proxy
   friendly_name: S3 BT-Proxy
 
-  vdate: "0.0.1 2026-12-02"
+  vdate: "0.0.2 2026-12-08"
   # version: "0.0.0"
   #   device_description: "C3 Environment sensors gemaakt door vanderaa-ict.com versie ${vdate}."  
   sysboard: esp32-s3-devkitc-1
@@ -58,7 +58,7 @@ esphome:
   
   comment: ${device_description}
   project: 
-    name: "vanderAa.Environment-Sensors C3 Project"
+    name: "vanderAa.BT-Proxy Esp32 S3 Project"
     version: ${project_version} 
 
 # Board

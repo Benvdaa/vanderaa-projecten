@@ -78,18 +78,20 @@
 # - changed: force_new_range vervangen met
 # - added reuse_previous_range: false 
 
+# v 0.0.11 2026-12-08 Changes for Esphome 2027.3.x
+# - Added slow modbus for the not realtime sensors
 
 substitutions:
   time_timezone: "Europe/Amsterdam"
   # vdate: "v 0.0.4 2026-04-22"
-  project_version: "0.0.10" # From 22-04-2026 new version
-  date: "30-09-2026"
+  project_version: "0.0.11" # From 22-04-2026 new version
+  date: "08-12-2026"
   device_description: "${friendly_name} gemaakt door van der Aa versie: ${project_version} - date ${date}."
   name: solis-inverter
   friendly_name: Ginlong Solis Inverter
   solis_modbus_adress: 0x1  # default modbus_adress 1.
   solis_modbus_update: 20s  # update_interval default 60 seconds, tested with 20 and 30 sec.
-
+  solis_modbus_slow_update: 120s  # update_interval default 60 seconds, tested with 20 and 30 sec.
 
 esphome:
   name: ${name} ## solis-esphome-esp32c3
@@ -237,6 +239,13 @@ modbus_controller:
     setup_priority: -10
     ##continuous: true
     update_interval: ${solis_modbus_update} # 20s default 60s  
+  
+  - id: modbus_master_slow
+    address: ${solis_modbus_adress} #0x1
+    modbus_id: modbus_hw
+    setup_priority: -10
+    ##continuous: true
+    update_interval: ${solis_modbus_slow_update}  #120s # 20s default 60s     
   
 # ⬇ Button Configuration  ⬇ #
 button:

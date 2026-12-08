@@ -216,10 +216,10 @@ status_led:
   pin: GPIO1
 
 i2c:
-  - id: bus_a
+  - id: i2c_bus_a
     sda: GPIO9
     scl: GPIO10
-  - id: bus_b
+  - id: I2C_bus_b
     sda: GPIO18
     scl: GPIO21
 
@@ -339,16 +339,20 @@ text_sensor:
     
     ip_address: 
       name: WLan IP-adres
+      id: wlan_ip_adres
       icon: mdi:ip-network
     mac_address:
-      name: WLan Mac-adres  # 
+      name: WLan Mac-adres  #
+      id: wlan_mac_adres
       icon: mdi:folder-key-network-outline
     dns_address:
       name: DNS Address
+      id: dns_adress
       icon: mdi:ip-network
 
   - platform: version
-    name: "ESPHome Version"     
+    name: "ESPHome Version" 
+    id: esphome_version
     hide_timestamp: true 
 
 

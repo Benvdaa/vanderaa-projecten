@@ -36,7 +36,7 @@ number:
     unit_of_measurement: '%'
     entity_category: config
     icon: mdi:percent
-    skip_updates: 10
+    # skip_updates: 10
     mode: box
     min_value: 0
     max_value: 110
@@ -51,7 +51,7 @@ select:
     value_type: U_WORD
     entity_category: config
     icon: mdi:cog-outline
-    skip_updates: 10
+    # skip_updates: 10
     optionsmap:
       "No response mode": 0
       "Volt-Watt default": 1
@@ -181,7 +181,7 @@ sensor:
     register_type: read
     address: 3010 # = 3011 - 1
     value_type: U_DWORD
-    skip_updates: 10
+    #xskip_updates: 10
   
   # ⬇ Energy last month definition  ⬇ #   
   - platform: modbus_controller
@@ -193,7 +193,7 @@ sensor:
     register_type: read
     address: 3012 # = 3013 - 1
     value_type: U_DWORD
-    skip_updates: 10
+    # skip_updates: 10
   
   # ⬇ Energy today definition  ⬇ #   
   - platform: modbus_controller
@@ -208,7 +208,7 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-    skip_updates: 10
+    #skip_updates: 10
   
   # ⬇ Energy last day definition  ⬇ #  
   - platform: modbus_controller
@@ -223,7 +223,7 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-    skip_updates: 10
+    #skip_updates: 10
   
   # ⬇ DC voltage 1 definition  ⬇ #   
   - platform: modbus_controller
@@ -335,20 +335,23 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:factory
-    skip_updates: 10
-   # ⬇ DSP software version definition  ⬇ #  
+    #skip_updates: 10
+  
+  # ⬇ DSP software version definition  ⬇ #  
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: DSP software version
     register_type: read
     address: 3000 # = 3001 - 1
     response_size: 2
-    force_new_range: true # workaround for bug concatening model, dsp and lcd
+    reuse_previous_range: false
+    #force_new_range: true # workaround for bug concatening model, dsp and lcd
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:chip
-    skip_updates: 10
-   # ⬇ LCD software version definition  ⬇ #  
+    #skip_updates: 10
+  
+  # ⬇ LCD software version definition  ⬇ #  
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: LCD software version
@@ -358,8 +361,9 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:chip
-    skip_updates: 10
-   # ⬇ Country standard code definition  ⬇ #  
+    #skip_updates: 10
+  
+  # ⬇ Country standard code definition  ⬇ #  
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Country standard code
@@ -369,7 +373,7 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:earth
-    skip_updates: 10
+    #skip_updates: 10
     lambda: |-
       uint16_t value = modbus_controller::word_from_hex_str(x, 0);
       switch (value) {
@@ -379,7 +383,8 @@ text_sensor:
         case 0x00B: return std::string("VDE4105");
       }
       return x;
-   # ⬇ Inverter SN definition  ⬇ #    
+  
+  # ⬇ Inverter SN definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Inverter SN
@@ -389,7 +394,7 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:numeric
-    skip_updates: 10
+    #skip_updates: 10
     lambda: |-
       char serialnumber[2 * 8 + 1];
       for (int j = 0; j < 8; j++) {
@@ -398,7 +403,8 @@ text_sensor:
       }
       serialnumber[2 * 8] = 0;
       return std::string(serialnumber);
-   # ⬇ Inverter RTC definition  ⬇ #    
+  
+  # ⬇ Inverter RTC definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     id: inverter_rtc
@@ -408,7 +414,7 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:clock-digital
-    skip_updates: 10
+    #skip_updates: 10
     lambda: |-
       time_t i_t;
       struct tm i_tm = { 0 };
@@ -449,4 +455,4 @@ text_sensor:
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:chip
-    skip_updates: 10
+    #skip_updates: 10

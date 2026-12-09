@@ -240,12 +240,12 @@ modbus_controller:
     ##continuous: true
     update_interval: ${solis_modbus_update} # 20s default 60s  
   
-  - id: modbus_master_slow
-    address: ${solis_modbus_adress} #0x1
-    modbus_id: modbus_hw
-    setup_priority: -10
-    ##continuous: true
-    update_interval: ${solis_modbus_slow_update}  #120s # 20s default 60s     
+  #- id: modbus_master_slow
+  #  address: ${solis_modbus_adress} #0x1
+  #  modbus_id: modbus_hw
+  #  setup_priority: -10
+  #  ##continuous: true
+  #  update_interval: ${solis_modbus_slow_update}  #120s # 20s default 60s     
   
 # ⬇ Button Configuration  ⬇ #
 button:

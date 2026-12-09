@@ -156,6 +156,7 @@ sensor:
     register_type: read
     address: 3006 # = 3007 - 1
     value_type: U_DWORD
+  
   # ⬇ Total energy definition  ⬇ #   
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -166,8 +167,10 @@ sensor:
     register_type: read
     address: 3008 # = 3009 - 1
     value_type: U_DWORD
-    force_new_range: true # workaround to seperate reg 3006: "skip_updates applies for all components in the same range"
-    skip_updates: 10
+    reuse_previous_range: false
+    #force_new_range: true # workaround to seperate reg 3006: "skip_updates applies for all components in the same range"
+    #skip_updates: 10
+ 
   # ⬇ Energy this month definition  ⬇ #   
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -179,6 +182,7 @@ sensor:
     address: 3010 # = 3011 - 1
     value_type: U_DWORD
     skip_updates: 10
+  
   # ⬇ Energy last month definition  ⬇ #   
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -190,6 +194,7 @@ sensor:
     address: 3012 # = 3013 - 1
     value_type: U_DWORD
     skip_updates: 10
+  
   # ⬇ Energy today definition  ⬇ #   
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -204,7 +209,8 @@ sensor:
     filters:
       - multiply: 0.1
     skip_updates: 10
-   # ⬇ Energy last day definition  ⬇ #  
+  
+  # ⬇ Energy last day definition  ⬇ #  
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Energy last day
@@ -218,6 +224,7 @@ sensor:
     filters:
       - multiply: 0.1
     skip_updates: 10
+  
   # ⬇ DC voltage 1 definition  ⬇ #   
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -231,7 +238,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-   # ⬇ DC current 1 definition  ⬇ #    
+  
+  # ⬇ DC current 1 definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: DC current 1
@@ -244,7 +252,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-   # ⬇ DC voltage 2 definition  ⬇ #    
+  
+  # ⬇ DC voltage 2 definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: DC voltage 2
@@ -257,7 +266,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-   # ⬇ DC current 2 definition  ⬇ #    
+  
+  # ⬇ DC current 2 definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: DC current 2
@@ -270,6 +280,7 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
+  
   # ⬇ AC voltage definition  ⬇ #     
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -283,7 +294,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-   # ⬇ Inverter temperature definition  ⬇ #    
+  
+  # ⬇ Inverter temperature definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Inverter temperature
@@ -296,7 +308,8 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1
-   # ⬇ Grid frequency definition  ⬇ #    
+  
+  # ⬇ Grid frequency definition  ⬇ #    
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Grid frequency

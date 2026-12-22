@@ -138,7 +138,7 @@ psram:
 # Bluetooth tracker
 esp32_ble_tracker:
   scan_parameters:
-    interval: 3200ms
+    interval: 320ms
     window: 300ms
     active: true
 
